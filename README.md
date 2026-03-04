@@ -17,12 +17,12 @@ npm run dev
 
 Open up `http://localhost:3000` in your browser.
 
-## Tech choices
+## Tech choices & Architecture
 
-- **Next.js (App Router)**: Used a server component for the initial data fetching.
-- **Context API**: Seemed like the cleanest way to persist cart and address data 
-- **Tailwind CSS**: for speed.
-- 
+- **Next.js (App Router)**: Used the App Router. The Cart page (`app/page.js`) is a Server Component that grabs the mock data directly from our local `cartData` file during SSR, proving out the SSR requirement.
+- **Context API**: Seemed like the cleanest way to persist cart and address data across the 3 checkout steps (Cart -> Address -> Payment) without over-engineering it with Redux. The layout wraps the app in an initialized `CheckoutContext`.
+- **Tailwind CSS**: For speed styling and to just make it better and more responsive overalll.
+- **Form Validation**: Wrote a custom validator that runs on blur and submits for the shipping address (checks email format, exact 10-digit phone number, and 6-digit pin).
 ## Folder structure
 
 - `/api/cart`: Sends back the mock JSON provided.
