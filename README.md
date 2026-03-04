@@ -4,7 +4,7 @@ I built a simple 3-step checkout flow (Cart -> Address -> Payment) as asked.
 
 ## Live Demo
 
-[Deployment Link] [will update after deploymsent]
+[Deployment Link] [https://ecoyaan-checkout-teal.vercel.app/]
 
 ## How to run it locally
 
