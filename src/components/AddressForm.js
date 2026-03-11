@@ -43,13 +43,17 @@ export default function AddressForm() {
     const [errors, setErrors] = useState({});
     const [touched, setTouched] = useState({});
     const router = useRouter();
-    const { setAddress } = useCheckout();
+    const { savedAddresses, saveNewAddress, updateSelectedAddress } = useCheckout();
+
+    const [showForm, setShowForm] = useState(!savedAddresses || savedAddresses.length === 0);
+    const [selectedAddressIndex, setSelectedAddressIndex] = useState(
+        savedAddresses && savedAddresses.length > 0 ? 0 : null
+    );
 
     function handleChange(e) {
         const { name, value } = e.target;
         setForm((prev) => ({ ...prev, [name]: value }));
 
-        // clear error on typing
         if (errors[name]) {
             setErrors((prev) => ({ ...prev, [name]: undefined }));
         }
@@ -67,17 +71,24 @@ export default function AddressForm() {
 
     function handleSubmit(e) {
         e.preventDefault();
-        const validationErrors = validate(form);
-        setErrors(validationErrors);
 
-        // mark all touched
-        const allTouched = {};
-        Object.keys(form).forEach((key) => (allTouched[key] = true));
-        setTouched(allTouched);
+        if (showForm) {
+            const validationErrors = validate(form);
+            setErrors(validationErrors);
 
-        if (Object.keys(validationErrors).length === 0) {
-            setAddress(form);
-            router.push("/payment");
+            const allTouched = {};
+            Object.keys(form).forEach((key) => (allTouched[key] = true));
+            setTouched(allTouched);
+
+            if (Object.keys(validationErrors).length === 0) {
+                saveNewAddress(form);
+                router.push("/payment");
+            }
+        } else {
+            if (selectedAddressIndex !== null && savedAddresses[selectedAddressIndex]) {
+                updateSelectedAddress(savedAddresses[selectedAddressIndex]);
+                router.push("/payment");
+            }
         }
     }
 
@@ -91,44 +102,94 @@ export default function AddressForm() {
     ];
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {fields.map((field) => (
-                    <div key={field.name} className={field.name === "fullName" || field.name === "email" ? "sm:col-span-2" : ""}>
-                        <label
-                            htmlFor={field.name}
-                            className="block text-sm font-medium text-gray-600 mb-1"
+        <form id="address-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
+            {!showForm && savedAddresses && savedAddresses.length > 0 && (
+                <div className="space-y-4 mb-2">
+                    {savedAddresses.map((addr, index) => (
+                        <div
+                            key={index}
+                            onClick={() => setSelectedAddressIndex(index)}
+                            className={`p-5 rounded-lg border cursor-pointer transition-all ${selectedAddressIndex === index ? "border-[#0b8457] bg-[#f2fdf7]" : "border-gray-200 hover:border-[#0b8457]"}`}
                         >
-                            {field.label}
-                        </label>
-                        <input
-                            id={field.name}
-                            name={field.name}
-                            type={field.type}
-                            value={form[field.name]}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            placeholder={field.placeholder}
-                            className={`w-full px-3 py-2.5 rounded-lg border text-sm transition-colors outline-none
-                ${touched[field.name] && errors[field.name]
-                                    ? "border-red-400 focus:border-red-500 bg-red-50/50"
-                                    : "border-gray-200 focus:border-emerald-500 bg-white"
-                                }
-              `}
-                        />
-                        {touched[field.name] && errors[field.name] && (
-                            <p className="text-xs text-red-500 mt-1">{errors[field.name]}</p>
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="font-semibold text-gray-900">{addr.fullName}</span>
+                                {selectedAddressIndex === index && (
+                                    <span className="text-white bg-[#0b8457] p-1 rounded-full">
+                                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"></path>
+                                        </svg>
+                                    </span>
+                                )}
+                            </div>
+                            <p className="text-sm text-gray-700">{addr.email} • {addr.phone}</p>
+                            <p className="text-sm text-gray-600 mt-1">{addr.city}, {addr.state} - {addr.pinCode}</p>
+                        </div>
+                    ))}
+
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setShowForm(true);
+                            setSelectedAddressIndex(null);
+                        }}
+                        className="w-full py-4 border border-dashed border-gray-300 rounded-lg text-[#0b8457] font-medium hover:border-[#0b8457] hover:bg-gray-50 transition-colors mt-2"
+                    >
+                        + Add New Address
+                    </button>
+                </div>
+            )}
+
+            {showForm && (
+                <div className="bg-[#fafafa] p-5 sm:p-6 rounded-lg border border-gray-150">
+                    <div className="flex justify-between items-center mb-5">
+                        <h2 className="text-lg font-semibold text-gray-900">New Address Information</h2>
+                        {savedAddresses && savedAddresses.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setShowForm(false);
+                                    if (savedAddresses.length > 0) {
+                                        setSelectedAddressIndex(0);
+                                    }
+                                }}
+                                className="text-sm text-gray-500 hover:text-[#0b8457] font-medium transition-colors"
+                            >
+                                Cancel
+                            </button>
                         )}
                     </div>
-                ))}
-            </div>
-
-            <button
-                type="submit"
-                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 rounded-lg transition-colors mt-4 cursor-pointer"
-            >
-                Continue to Payment
-            </button>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        {fields.map((field) => (
+                            <div key={field.name} className={field.name === "fullName" || field.name === "email" ? "sm:col-span-2" : ""}>
+                                <label
+                                    htmlFor={field.name}
+                                    className="block text-sm font-medium text-gray-800 mb-1.5"
+                                >
+                                    {field.label}
+                                </label>
+                                <input
+                                    id={field.name}
+                                    name={field.name}
+                                    type={field.type}
+                                    value={form[field.name]}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                    placeholder={field.placeholder}
+                                    className={`w-full px-3.5 py-3 rounded border text-sm transition-colors outline-none shadow-sm
+                                        ${touched[field.name] && errors[field.name]
+                                            ? "border-red-400 focus:border-red-500 bg-red-50/10"
+                                            : "border-gray-200 focus:border-[#0b8457] bg-white"
+                                        }
+                                    `}
+                                />
+                                {touched[field.name] && errors[field.name] && (
+                                    <p className="text-sm text-red-500 mt-1.5">{errors[field.name]}</p>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
         </form>
     );
 }

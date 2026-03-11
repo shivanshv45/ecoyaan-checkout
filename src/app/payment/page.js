@@ -18,68 +18,67 @@ export default function PaymentPage() {
 
     function handlePay() {
         setProcessing(true);
-        // fake network delay
         setTimeout(() => {
             router.push("/success");
         }, 1500);
     }
 
     return (
-        <>
+        <div className="flex flex-col min-h-[calc(100vh-140px)] relative pb-20">
             <StepIndicator currentStep={3} />
-            <div className="space-y-5">
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
-                    <h2 className="font-semibold text-gray-800 mb-3">Delivering to</h2>
-                    <div className="text-sm text-gray-600 space-y-1">
-                        <p className="font-medium text-gray-800">{address.fullName}</p>
-                        <p>{address.email}</p>
-                        <p>{address.phone}</p>
-                        <p>
-                            {address.city}, {address.state} - {address.pinCode}
-                        </p>
-                    </div>
-                </div>
-
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
-                    <h2 className="font-semibold text-gray-800 mb-3">Order Summary</h2>
-                    {cart.cartItems.map((item) => (
-                        <div
-                            key={item.product_id}
-                            className="flex justify-between text-sm py-2 border-b border-gray-50 last:border-0"
-                        >
-                            <span className="text-gray-600">
-                                {item.product_name} × {item.quantity}
-                            </span>
-                            <span className="text-gray-800 font-medium">
-                                ₹{item.product_price * item.quantity}
-                            </span>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mb-6 flex-grow">
+                <div className="lg:col-span-7 xl:col-span-8 space-y-6">
+                    <div className="bg-white rounded-xl border border-gray-200 p-6 sm:p-8 shadow-sm">
+                        <h2 className="font-semibold text-gray-900 mb-4 text-lg">Delivering to</h2>
+                        <div className="text-sm text-gray-700 space-y-1.5 p-5 bg-[#fafafa] border border-gray-100 rounded-lg">
+                            <p className="font-semibold text-gray-900 text-base">{address.fullName}</p>
+                            <p>{address.email}</p>
+                            <p>{address.phone}</p>
+                            <p className="mt-2 text-gray-600">
+                                {address.city}, {address.state} - {address.pinCode}
+                            </p>
                         </div>
-                    ))}
-                    <div className="mt-3">
-                        <OrderSummary />
                     </div>
                 </div>
 
-                <button
-                    onClick={handlePay}
-                    disabled={processing}
-                    className={`w-full font-medium py-3.5 rounded-lg transition-all cursor-pointer text-white
-            ${processing
-                            ? "bg-emerald-400 cursor-not-allowed"
-                            : "bg-emerald-600 hover:bg-emerald-700"
-                        }
-          `}
-                >
-                    {processing ? (
-                        <span className="flex items-center justify-center gap-2">
-                            <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-                            Processing...
-                        </span>
-                    ) : (
-                        `Pay Securely — ₹${total}`
-                    )}
-                </button>
+                <div className="lg:col-span-5 xl:col-span-4">
+                    <div className="sticky top-24 space-y-6">
+                        <OrderSummary showItems={true} />
+                    </div>
+                </div>
             </div>
-        </>
+
+            <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-40">
+                <div className="max-w-5xl mx-auto w-full flex justify-end gap-3 px-4 sm:px-0">
+                    <button
+                        type="button"
+                        onClick={() => router.push("/checkout")}
+                        disabled={processing}
+                        className="px-6 py-2.5 rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        Back
+                    </button>
+                    <button
+                        onClick={handlePay}
+                        disabled={processing}
+                        className={`font-medium px-8 py-2.5 rounded-lg transition-colors shadow-sm text-white
+                            ${processing
+                                ? "bg-[#0b8457]/80 cursor-not-allowed"
+                                : "bg-[#0b8457] hover:bg-[#096b46]"
+                            }
+                        `}
+                    >
+                        {processing ? (
+                            <span className="flex items-center justify-center gap-2">
+                                <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                                Processing...
+                            </span>
+                        ) : (
+                            `Proceed to Pay`
+                        )}
+                    </button>
+                </div>
+            </div>
+        </div>
     );
 }

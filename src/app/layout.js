@@ -19,7 +19,7 @@ export default function RootLayout({ children }) {
       <body className={`${geistSans.variable} antialiased`}>
         <CheckoutProvider>
           <Header />
-          <main className="max-w-2xl mx-auto px-4 py-8">{children}</main>
+          <main className="max-w-5xl mx-auto px-4 py-8">{children}</main>
         </CheckoutProvider>
       </body>
     </html>

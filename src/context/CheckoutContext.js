@@ -1,14 +1,40 @@
 "use client";
 
-import { createContext, useContext, useState, useCallback } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 
 const CheckoutContext = createContext();
 
 export function CheckoutProvider({ children }) {
     const [cart, setCart] = useState(null);
     const [address, setAddress] = useState(null);
+    const [savedAddresses, setSavedAddresses] = useState([]);
 
-    // set initial cart data from server
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const stored = localStorage.getItem("addresses");
+            if (stored) {
+                setSavedAddresses(JSON.parse(stored));
+            }
+            const selected = localStorage.getItem("selectedAddress");
+            if (selected) {
+                setAddress(JSON.parse(selected));
+            }
+        }
+    }, []);
+
+    const saveNewAddress = (newAddress) => {
+        const updated = [...savedAddresses, newAddress];
+        setSavedAddresses(updated);
+        localStorage.setItem("addresses", JSON.stringify(updated));
+        setAddress(newAddress);
+        localStorage.setItem("selectedAddress", JSON.stringify(newAddress));
+    };
+
+    const updateSelectedAddress = (addr) => {
+        setAddress(addr);
+        localStorage.setItem("selectedAddress", JSON.stringify(addr));
+    };
+
     const initializeCart = useCallback((data) => {
         setCart((prev) => prev || data);
     }, []);
@@ -23,7 +49,7 @@ export function CheckoutProvider({ children }) {
 
     return (
         <CheckoutContext.Provider
-            value={{ cart, initializeCart, address, setAddress, subtotal, total }}
+            value={{ cart, initializeCart, address, updateSelectedAddress, saveNewAddress, savedAddresses, subtotal, total }}
         >
             {children}
         </CheckoutContext.Provider>
